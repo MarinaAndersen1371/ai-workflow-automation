@@ -1,0 +1,39 @@
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from .agent import run_agent
+from .api_schemas import AgentRequest, AgentResponse
+
+app = FastAPI(
+    title="AI Workflow Automation API",
+    description="An API for an LLM-powered tool-calling agent.",
+    version="0.1.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+def health_check() -> dict[str, str]:
+    return {
+        "status": "healthy",
+        "service": "AI Workflow Automation API",
+    }
+
+
+@app.post("/agent", response_model=AgentResponse)
+def execute_agent(request: AgentRequest) -> AgentResponse:
+    try:
+        result = run_agent(request.message)
+        return AgentResponse(response=result)
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail="The agent encountered an internal error.",
+        ) from error
