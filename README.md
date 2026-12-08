@@ -93,8 +93,8 @@ The application uses the `qwen3:4b` model through Ollama.
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd <project-folder>
+git clone https://github.com/MarinaAndersen1371/ai-workflow-automation.git
+cd ai-workflow-automation
 ```
 
 ### 2. Install Python dependencies
