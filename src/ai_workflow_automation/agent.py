@@ -1,6 +1,7 @@
 import logging
+import os
 
-from ollama import chat
+from ollama import Client
 
 from .tool_dispatcher import AVAILABLE_TOOLS, execute_tool
 
@@ -23,10 +24,12 @@ def run_agent(
 
     tools = [tool["function"] for tool in AVAILABLE_TOOLS.values()]
 
+    client = Client(host=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
+
     for iteration in range(max_iterations):
         logger.info("Agent iteration %s", iteration + 1)
 
-        response = chat(
+        response = client.chat(
             model=model,
             messages=messages,
             tools=tools,

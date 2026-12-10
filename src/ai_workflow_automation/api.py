@@ -1,8 +1,12 @@
+import logging
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from .agent import run_agent
 from .api_schemas import AgentRequest, AgentResponse
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="AI Workflow Automation API",
@@ -33,6 +37,7 @@ def execute_agent(request: AgentRequest) -> AgentResponse:
         result = run_agent(request.message)
         return AgentResponse(response=result)
     except Exception as error:
+        logger.exception("Agent request failed")
         raise HTTPException(
             status_code=500,
             detail="The agent encountered an internal error.",

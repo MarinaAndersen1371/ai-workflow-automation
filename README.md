@@ -190,6 +190,50 @@ uv run ruff format --check .
 uv run ruff format .
 ```
 
+## Docker Setup
+
+The application can also be started using Docker Compose.
+
+### Prerequisites
+
+- Docker Desktop
+- Ollama running locally
+- Qwen3 4B model downloaded in Ollama
+
+### Start the Application
+
+Build and start both containers:
+
+```bash
+docker compose up --build -d
+```
+
+Access the application:
+
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8000
+- API documentation: http://localhost:8000/docs
+
+### Stop the Application
+
+```bash
+docker compose stop
+```
+
+Restart the containers:
+
+```bash
+docker compose start
+```
+
+To rebuild the frontend after configuration changes:
+
+```bash
+docker compose up --build -d frontend
+```
+
+**Note:** The backend container connects to Ollama running on the host machine through `host.docker.internal`.
+
 ## Project Structure
 
 ```text
@@ -200,32 +244,35 @@ ai-workflow-automation/
 │   │   ├── services/
 │   │   │   └── api.ts
 │   │   ├── App.tsx
-│   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.tsx
+│   │   └── index.css
+│   ├── Dockerfile
+│   ├── nginx.conf
 │   ├── package.json
 │   ├── package-lock.json
 │   └── vite.config.ts
 │
 ├── src/
 │   └── ai_workflow_automation/
+│       ├── __init__.py
 │       ├── agent.py
 │       ├── api.py
 │       ├── api_schemas.py
 │       ├── logging_config.py
-│       ├── tools.py
 │       ├── tool_dispatcher.py
-│       └── tool_schemas.py
+│       ├── tool_schemas.py
+│       └── tools.py
 │
 ├── tests/
 │   ├── test_agent.py
 │   ├── test_api.py
 │   └── test_tool_dispatcher.py
 │
+├── .dockerignore
 ├── .gitignore
-├── .python-version
+├── docker-compose.yml
+├── Dockerfile
 ├── pyproject.toml
-├── uv.lock
-└── README.md
+├── README.md
+└── uv.lock
 ```
 
