@@ -1,20 +1,20 @@
 # AI Workflow Automation with Tool Calling
 
-An AI-powered workflow automation application built with Python, FastAPI, React, and Ollama.
+An AI-powered workflow automation application built with Python, FastAPI, React, and support for local and cloud LLM providers.
 
 The project demonstrates how Large Language Models (LLMs) can interact with external tools through structured tool calling, allowing an AI agent to perform calculations, analyze text, and execute other predefined operations.
 
 ## Project Goals
 
 - Build an AI agent with tool-calling capabilities.
-- Integrate a locally running LLM using Ollama.
+- Support both local LLM inference using Ollama and cloud inference using Groq.
+- Implement a flexible LLM provider configuration.
 - Validate tool arguments using Pydantic.
 - Execute tools through a controlled Python tool dispatcher.
 - Expose the agent through a REST API built with FastAPI.
 - Provide an interactive chat interface using React and TypeScript.
 - Add automated tests and prepare the application for Docker-based deployment.
 
-## Technology Stack
 
 ## Technology Stack
 
@@ -44,8 +44,10 @@ flowchart TD
     A["React Frontend<br/>Chat User Interface"] -->|HTTP| B["FastAPI Backend<br/>API Endpoints"]
     B --> C["AI Agent<br/>Tool Calling Loop"]
     C --> D["Tool Dispatcher<br/>Validation and Execution"]
-    D --> E["Available Tools<br/>Calculator · Text Statistics · Simulated Weather"]
-    C <-->|Chat and tool results| F["Ollama + Qwen3 4B<br/>Local LLM Runtime"]
+    D --> E["Available Tools<br/>Calculator, Text Statistics, Simulated Weather"]
+    C <-->|Chat and tool results| F["LLM Provider"]
+    F --> G["Ollama + Qwen3 4B<br/>Local Inference"]
+    F --> H["Groq API<br/>Cloud Inference"]
 ```
 
 ### Agent Workflow
@@ -53,7 +55,7 @@ flowchart TD
 1. The user submits a message through the React chat interface.
 2. The frontend sends an HTTP request to the FastAPI backend.
 3. FastAPI validates the request and passes it to the AI agent.
-4. The agent sends the conversation and available tool definitions to Ollama.
+4. The agent sends the conversation and available tool definitions to the configured LLM provider (Ollama or Groq).
 5. The LLM either returns a normal response or requests a tool execution.
 6. The tool dispatcher validates the requested tool and its arguments using Pydantic.
 7. The selected Python function executes and returns its result.
