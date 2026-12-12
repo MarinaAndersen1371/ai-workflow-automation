@@ -16,16 +16,22 @@ The project demonstrates how Large Language Models (LLMs) can interact with exte
 
 ## Technology Stack
 
-- **Python** — Core application and agent logic
-- **Ollama** — Local LLM runtime
-- **Qwen3 4B** — Language model
-- **FastAPI** — Backend API
-- **Pydantic** — Data validation and schemas
-- **React + TypeScript** — Frontend
-- **Tailwind CSS** — Frontend styling
-- **pytest** — Automated testing
-- **Ruff** — Python linting and code quality
-- **uv** — Python project and dependency management
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend | Python 3.14, FastAPI |
+| Frontend | React, TypeScript, Tailwind CSS |
+| LLM Providers | Ollama (local), Groq API (cloud) |
+| Local LLM | Qwen3 4B |
+| Cloud LLM | Groq (`openai/gpt-oss-20b` by default) |
+| Tool Validation | Pydantic |
+| HTTP Client | HTTPX |
+| Testing | pytest, pytest-cov |
+| Code Quality | Ruff |
+| Containerization | Docker, Docker Compose |
+| Package Management | uv |
+| Frontend Build Tool | Vite |
 
 ## Architecture
 
@@ -190,6 +196,45 @@ uv run ruff format --check .
 uv run ruff format .
 ```
 
+## LLM Provider Configuration
+
+The application supports two LLM providers:
+
+- **Ollama:** Runs models locally using Ollama. The default configuration uses Qwen3 4B.
+- **Groq:** Uses the Groq API for cloud-based inference.
+
+### Configure the Provider
+
+Create a `.env` file in the project root using `.env.example` as a template:
+
+```bash
+cp .env.example .env
+```
+
+Configure the desired provider:
+
+**Option 1: Ollama (local inference)**
+
+```env
+LLM_PROVIDER=ollama
+OLLAMA_HOST=http://localhost:11434
+```
+
+**Option 2: Groq (cloud inference)**
+
+```env
+LLM_PROVIDER=groq
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-20b
+```
+
+For Groq, obtain an API key from [Groq Console](https://console.groq.com/keys).
+
+The application uses the same tool definitions, validation, and execution logic with both providers. Only the LLM inference provider changes.
+
+**Note:** Keep `.env` private. Never commit API keys or other secrets to GitHub.
+
+
 ## Docker Setup
 
 The application can also be started using Docker Compose.
@@ -197,8 +242,9 @@ The application can also be started using Docker Compose.
 ### Prerequisites
 
 - Docker Desktop
-- Ollama running locally
-- Qwen3 4B model downloaded in Ollama
+- `.env` file configured using `.env.example`
+- For local inference: Ollama running locally with Qwen3 4B downloaded.
+- For cloud inference: a valid Groq API key.
 
 ### Start the Application
 
@@ -231,8 +277,7 @@ To rebuild the frontend after configuration changes:
 ```bash
 docker compose up --build -d frontend
 ```
-
-**Note:** The backend container connects to Ollama running on the host machine through `host.docker.internal`.
+**Note:** When using Ollama, the backend container connects to the Ollama runtime on the host machine through `host.docker.internal`. When using Groq, the backend connects to the Groq API using the credentials configured in `.env`.
 
 ## Project Structure
 
@@ -268,6 +313,7 @@ ai-workflow-automation/
 │   └── test_tool_dispatcher.py
 │
 ├── .dockerignore
+├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
 ├── Dockerfile

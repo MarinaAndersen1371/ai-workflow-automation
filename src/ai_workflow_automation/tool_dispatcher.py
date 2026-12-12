@@ -1,3 +1,5 @@
+import json
+
 from .tool_schemas import (
     CalculatorArguments,
     TextStatisticsArguments,
@@ -28,6 +30,21 @@ AVAILABLE_TOOLS = {
 }
 
 
+def get_tool_definitions() -> list[dict]:
+    """Generate JSON-compatible tool definitions for LLM providers."""
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": name,
+                "description": tool["function"].__doc__ or f"Execute {name}",
+                "parameters": tool["schema"].model_json_schema(),
+            },
+        }
+        for name, tool in AVAILABLE_TOOLS.items()
+    ]
+
+
 def execute_tool(tool_call) -> str:
     function_name = tool_call.function.name
     arguments = tool_call.function.arguments
@@ -36,6 +53,12 @@ def execute_tool(tool_call) -> str:
 
     if tool is None:
         raise ValueError(f"Unknown tool: {function_name}")
+
+    if isinstance(arguments, str):
+        try:
+            arguments = json.loads(arguments)
+        except json.JSONDecodeError as error:
+            raise ValueError("Invalid tool arguments JSON") from error
 
     validated_arguments = tool["schema"].model_validate(arguments)
 

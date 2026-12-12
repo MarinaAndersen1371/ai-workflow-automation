@@ -1,9 +1,16 @@
 import logging
 import os
 
+from dotenv import load_dotenv
+from groq import Groq
 from ollama import Client
 
-from .tool_dispatcher import AVAILABLE_TOOLS, execute_tool
+from .tool_dispatcher import (
+    execute_tool,
+    get_tool_definitions,
+)
+
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 
@@ -22,26 +29,61 @@ def run_agent(
 
     logger.info("Agent started")
 
-    tools = [tool["function"] for tool in AVAILABLE_TOOLS.values()]
+    provider = os.getenv("LLM_PROVIDER", "ollama").lower()
 
-    client = Client(host=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
+    if provider == "groq":
+        client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+    else:
+        client = Client(host=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
+
+    tools = get_tool_definitions()
+    ## tools = [tool["function"] for tool in AVAILABLE_TOOLS.values()]
+    ## client = Client(host=os.getenv("OLLAMA_HOST", "http://localhost:11434"))
 
     for iteration in range(max_iterations):
         logger.info("Agent iteration %s", iteration + 1)
 
-        response = client.chat(
-            model=model,
-            messages=messages,
-            tools=tools,
-        )
+        if provider == "groq":
+            response = client.chat.completions.create(
+                model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
+                messages=messages,
+                tools=tools,
+            )
+            assistant_message = response.choices[0].message
+        else:
+            response = client.chat(
+                model=model,
+                messages=messages,
+                tools=tools,
+            )
+            assistant_message = response.message
 
-        messages.append(response.message)
+        if provider == "groq":
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": assistant_message.content,
+                    "tool_calls": [
+                        {
+                            "id": tool_call.id,
+                            "type": "function",
+                            "function": {
+                                "name": tool_call.function.name,
+                                "arguments": tool_call.function.arguments,
+                            },
+                        }
+                        for tool_call in assistant_message.tool_calls or []
+                    ],
+                }
+            )
+        else:
+            messages.append(assistant_message)
 
-        tool_calls = response.message.tool_calls or []
+        tool_calls = assistant_message.tool_calls or []
 
         if not tool_calls:
             logger.info("Agent completed")
-            return response.message.content or ""
+            return assistant_message.content or ""
 
         for tool_call in tool_calls:
             logger.info(
@@ -58,13 +100,22 @@ def run_agent(
                 )
                 result = f"Tool execution failed: {error}"
 
-            messages.append(
-                {
-                    "role": "tool",
-                    "tool_name": tool_call.function.name,
-                    "content": result,
-                }
-            )
+            if provider == "groq":
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": tool_call.id,
+                        "content": result,
+                    }
+                )
+            else:
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_name": tool_call.function.name,
+                        "content": result,
+                    }
+                )
 
     logger.warning("Agent reached maximum iterations")
 

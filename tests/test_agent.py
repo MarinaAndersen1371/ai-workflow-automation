@@ -107,3 +107,67 @@ def test_agent_executes_count_words_tool_and_returns_final_response():
         result = run_agent("Count the words, characters, and sentences.")
 
     assert result == ("The text contains 6 words, 28 characters, and 2 sentences.")
+
+
+def test_agent_returns_final_response_from_groq(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+
+    groq_response = SimpleNamespace(
+        choices=[
+            SimpleNamespace(
+                message=SimpleNamespace(
+                    content="Hello from Groq!",
+                    tool_calls=[],
+                )
+            )
+        ]
+    )
+
+    with patch("ai_workflow_automation.agent.Groq") as mock_groq:
+        mock_groq.return_value.chat.completions.create.return_value = groq_response
+
+        result = run_agent("Say hello")
+
+    assert result == "Hello from Groq!"
+
+
+def test_agent_executes_tool_with_groq(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+
+    tool_call = SimpleNamespace(
+        id="call_123",
+        function=SimpleNamespace(
+            name="calculate",
+            arguments='{"expression": "25 + 15"}',
+        ),
+    )
+
+    responses = [
+        SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    message=SimpleNamespace(
+                        content=None,
+                        tool_calls=[tool_call],
+                    )
+                )
+            ]
+        ),
+        SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    message=SimpleNamespace(
+                        content="The result is 40.",
+                        tool_calls=[],
+                    )
+                )
+            ]
+        ),
+    ]
+
+    with patch("ai_workflow_automation.agent.Groq") as mock_groq:
+        mock_groq.return_value.chat.completions.create.side_effect = responses
+
+        result = run_agent("Calculate 25 + 15")
+
+    assert result == "The result is 40."
