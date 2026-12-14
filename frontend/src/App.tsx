@@ -101,7 +101,7 @@ function App() {
                   Perform arithmetic calculations.
                 </p>
                 <p className="mt-3 text-sm italic text-slate-400">
-                  "Example: Calculate (25 + 15) * 2"
+                  Example: "Calculate (25 + 15) * 2"
                 </p>
               </div>
 
@@ -113,7 +113,7 @@ function App() {
                   Count words, characters, and sentences.
                 </p>
                 <p className="mt-3 text-sm italic text-slate-400">
-                  "Example: Analyze this paragraph..."
+                  Example: "Count the words, characters, and sentences in this text: AI automation makes workflows faster."
                 </p>
               </div>
 
@@ -125,7 +125,7 @@ function App() {
                   Get simulated weather information for a city.
                 </p>
                 <p className="mt-3 text-sm italic text-slate-400">
-                  "Example: What's the weather in Madrid?"
+                  Example: "What's the weather in Madrid?"
                 </p>
               </div>
             </div>

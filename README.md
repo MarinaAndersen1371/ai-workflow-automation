@@ -4,6 +4,14 @@ An AI-powered workflow automation application built with Python, FastAPI, React,
 
 The project demonstrates how Large Language Models (LLMs) can interact with external tools through structured tool calling, allowing an AI agent to perform calculations, analyze text, and execute other predefined operations.
 
+## Live Demo
+
+Try the deployed application:
+
+**[AI Workflow Automation – Live Demo](https://ai-workflow-frontend-u2wo.onrender.com/)**
+
+The application is hosted on Render and uses Groq for cloud LLM inference.
+
 ## Project Goals
 
 - Build an AI agent with tool-calling capabilities.
@@ -237,9 +245,10 @@ The application uses the same tool definitions, validation, and execution logic 
 **Note:** Keep `.env` private. Never commit API keys or other secrets to GitHub.
 
 
+
 ## Docker Setup
 
-The application can also be started using Docker Compose.
+The application can be started using Docker Compose or by pulling the published Docker images from GitHub Container Registry (GHCR).
 
 ### Prerequisites
 
@@ -247,6 +256,27 @@ The application can also be started using Docker Compose.
 - `.env` file configured using `.env.example`
 - For local inference: Ollama running locally with Qwen3 4B downloaded.
 - For cloud inference: a valid Groq API key.
+
+### Published Docker Images
+
+Both Docker images are publicly available on GitHub Container Registry:
+
+| Component | Docker Image |
+|---|---|
+| Backend | `ghcr.io/marinaandersen1371/ai-workflow-backend:latest` |
+| Frontend | `ghcr.io/marinaandersen1371/ai-workflow-frontend:latest` |
+
+Pull the images:
+
+```bash
+docker pull ghcr.io/marinaandersen1371/ai-workflow-backend:latest
+docker pull ghcr.io/marinaandersen1371/ai-workflow-frontend:latest
+```
+
+Package links:
+
+- [Backend Docker Image](https://github.com/users/MarinaAndersen1371/packages/container/ai-workflow-backend)
+- [Frontend Docker Image](https://github.com/users/MarinaAndersen1371/packages/container/ai-workflow-frontend)
 
 ### Start the Application
 
@@ -279,7 +309,11 @@ To rebuild the frontend after configuration changes:
 ```bash
 docker compose up --build -d frontend
 ```
+
 **Note:** When using Ollama, the backend container connects to the Ollama runtime on the host machine through `host.docker.internal`. When using Groq, the backend connects to the Groq API using the credentials configured in `.env`.
+
+The published Docker images are available separately through GHCR. The Docker Compose configuration above builds the application from the repository source code.
+
 
 ## Project Structure
 
