@@ -24,7 +24,9 @@ def make_tool_call(name, arguments):
     )
 
 
-def test_agent_returns_final_response():
+def test_agent_returns_final_response(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+
     with patch("ai_workflow_automation.agent.Client") as mock_client:
         mock_client.return_value.chat.return_value = make_response(
             content="Hello! How can I help?"
@@ -35,7 +37,7 @@ def test_agent_returns_final_response():
     assert result == "Hello! How can I help?"
 
 
-def test_agent_executes_tool_and_returns_final_response():
+def test_agent_executes_tool_and_returns_final_response(monkeypatch):
     tool_call = make_tool_call(
         "calculate",
         {"expression": "125 * 8"},
@@ -45,6 +47,7 @@ def test_agent_executes_tool_and_returns_final_response():
         make_response(tool_calls=[tool_call]),
         make_response(content="The answer is 1000."),
     ]
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
 
     with patch("ai_workflow_automation.agent.Client") as mock_client:
         mock_client.return_value.chat.side_effect = responses
@@ -54,11 +57,12 @@ def test_agent_executes_tool_and_returns_final_response():
     assert result == "The answer is 1000."
 
 
-def test_agent_stops_after_max_iterations():
+def test_agent_stops_after_max_iterations(monkeypatch):
     tool_call = make_tool_call(
         "calculate",
         {"expression": "2 + 2"},
     )
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
 
     with patch("ai_workflow_automation.agent.Client") as mock_client:
         mock_client.return_value.chat.return_value = make_response(
@@ -69,7 +73,7 @@ def test_agent_stops_after_max_iterations():
             run_agent("Calculate something", max_iterations=2)
 
 
-def test_agent_handles_tool_execution_error():
+def test_agent_handles_tool_execution_error(monkeypatch):
     tool_call = make_tool_call(
         "calculate",
         {"expression": "1 / 0"},
@@ -79,6 +83,7 @@ def test_agent_handles_tool_execution_error():
         make_response(tool_calls=[tool_call]),
         make_response(content="Division by zero is not allowed."),
     ]
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
 
     with patch("ai_workflow_automation.agent.Client") as mock_client:
         mock_client.return_value.chat.side_effect = responses
@@ -88,7 +93,7 @@ def test_agent_handles_tool_execution_error():
     assert result == "Division by zero is not allowed."
 
 
-def test_agent_executes_count_words_tool_and_returns_final_response():
+def test_agent_executes_count_words_tool_and_returns_final_response(monkeypatch):
     tool_call = make_tool_call(
         "count_words",
         {"text": "Hello world. This is a test!"},
@@ -100,6 +105,7 @@ def test_agent_executes_count_words_tool_and_returns_final_response():
             content="The text contains 6 words, 28 characters, and 2 sentences."
         ),
     ]
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
 
     with patch("ai_workflow_automation.agent.Client") as mock_client:
         mock_client.return_value.chat.side_effect = responses

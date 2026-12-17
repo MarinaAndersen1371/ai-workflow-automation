@@ -5,13 +5,7 @@ from .tool_schemas import (
     TextStatisticsArguments,
     WeatherArguments,
 )
-from .tools import calculate, count_words
-
-
-def get_weather(city: str) -> str:
-    """Return simulated weather information for a city."""
-    return f"The weather in {city} is 22°C and sunny."
-
+from .tools import calculate, count_words, get_weather
 
 # Explicit allowlist of executable tools
 AVAILABLE_TOOLS = {

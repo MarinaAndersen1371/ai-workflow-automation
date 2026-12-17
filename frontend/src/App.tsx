@@ -122,10 +122,10 @@ function App() {
                   Weather (simulated)
                 </h3>
                 <p className="mt-2 text-sm text-slate-300">
-                  Get simulated weather information for a city.
+                  Get current weather conditions and a three-day forecast for a city.
                 </p>
                 <p className="mt-3 text-sm italic text-slate-400">
-                  Example: "What's the weather in Madrid?"
+                  Example: "What's the current weather and three-day forecast for Madrid?"
                 </p>
               </div>
             </div>

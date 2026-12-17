@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
 import pytest
 from pydantic import ValidationError
@@ -18,14 +19,53 @@ def make_tool_call(name: str, arguments: dict):
 
 
 def test_execute_tool_returns_weather():
-    tool_call = make_tool_call(
-        "get_weather",
-        {"city": "Madrid"},
-    )
+    geocoding_response = MagicMock()
+    geocoding_response.json.return_value = {
+        "results": [
+            {
+                "name": "Madrid",
+                "country": "Spain",
+                "latitude": 40.4168,
+                "longitude": -3.7038,
+            }
+        ]
+    }
 
-    result = execute_tool(tool_call)
+    weather_response = MagicMock()
+    weather_response.json.return_value = {
+        "current": {
+            "temperature_2m": 18.5,
+            "relative_humidity_2m": 55,
+            "apparent_temperature": 18.0,
+            "precipitation": 0.0,
+            "weather_code": 0,
+            "wind_speed_10m": 10.2,
+        },
+        "daily": {
+            "time": ["2026-12-16", "2026-12-17", "2026-12-18"],
+            "weather_code": [0, 2, 3],
+            "temperature_2m_min": [10, 11, 12],
+            "temperature_2m_max": [19, 20, 21],
+        },
+    }
 
-    assert result == "The weather in Madrid is 22°C and sunny."
+    with patch(
+        "ai_workflow_automation.tools.httpx.get",
+        side_effect=[geocoding_response, weather_response],
+    ):
+        tool_call = make_tool_call(
+            "get_weather",
+            {"city": "Madrid"},
+        )
+
+        result = execute_tool(tool_call)
+
+    assert "Weather in Madrid, Spain" in result
+    assert "Current conditions: Clear sky" in result
+    assert "Temperature: 18.5°C" in result
+    assert "Humidity: 55%" in result
+    assert "Three-day forecast:" in result
+    assert "Source: Open-Meteo" in result
 
 
 def test_execute_tool_rejects_unknown_tool():

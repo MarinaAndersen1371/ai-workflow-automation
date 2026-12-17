@@ -80,7 +80,7 @@ The AI agent currently supports three tools:
 |---|---|---|
 | `calculate` | Safely evaluates basic arithmetic expressions | `Calculate (25 + 15) * 2` |
 | `count_words` | Counts words, characters, and sentences | `Analyze this text: AI makes automation easier.` |
-| `get_weather` | Returns simulated weather information | `What's the weather in Madrid?` |
+| `get_weather` | Retrieves current weather conditions and a three-day forecast using the Open-Meteo API | `What's the weather in Madrid?` |
 
 ### Tool Execution and Validation
 
@@ -89,8 +89,6 @@ The AI agent currently supports three tools:
 - Unknown tools and invalid arguments are rejected.
 - The calculator evaluates expressions using Python's Abstract Syntax Tree (AST), rather than unrestricted `eval()`.
 - Tool execution results are returned to the AI agent for its final response.
-
-**Note:** The weather tool currently returns simulated data. It does not connect to a live weather service.
 
 ## Prerequisites
 
