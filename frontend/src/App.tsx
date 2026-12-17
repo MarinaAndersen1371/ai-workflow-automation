@@ -119,7 +119,7 @@ function App() {
 
               <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-5 sm:col-span-2">
                 <h3 className="font-semibold text-blue-400">
-                  Weather (simulated)
+                  Weather Forecast
                 </h3>
                 <p className="mt-2 text-sm text-slate-300">
                   Get current weather conditions and a three-day forecast for a city.
